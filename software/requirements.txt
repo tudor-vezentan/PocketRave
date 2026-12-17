@@ -1,0 +1,5 @@
+pyserial
+mido
+python-rtmidi
+pygame==2.6.1
+numpy==2.5.5
