@@ -1,20 +1,26 @@
 
+import argparse
 import serial
 import mido
 import time
 
 from beat_engine import BeatEngine
 
-arduino = serial.Serial("COM3", 115200, timeout=1)
+parser = argparse.ArgumentParser(description="PocketRave serial-to-MIDI bridge")
+parser.add_argument("--port", default="COM3", help="Arduino serial port (default: COM3)")
+args = parser.parse_args()
+
+arduino = serial.Serial(args.port, 115200, timeout=1)
 midi = mido.open_output("PocketRave 1")
 
 engine = BeatEngine()
 
 styles = ["house", "techno", "hiphop"]
+ir_active = False
 
 time.sleep(2)
 
-print("PocketRave connected!")
+print(f"PocketRave connected on {args.port}!")
 print("Beat Engine ready!")
 
 try:
@@ -76,6 +82,16 @@ try:
 
                 print(f"Beat Playing: {engine.playing}")
 
+            # IR Drop Freeze
+            elif control == 12 and value in (0, 1) and bool(value) != ir_active:
+                midi.send(mido.Message(
+                    "control_change",
+                    channel=0,
+                    control=12,
+                    value=127 if value == 1 else 0
+                ))
+                ir_active = bool(value)
+
             print(f"Control {control}: {value}")
 
         except ValueError:
@@ -85,7 +101,11 @@ except KeyboardInterrupt:
     print("\nStopping PocketRave...")
 
 finally:
-    engine.close()
-    arduino.close()
-    midi.close()
+    try:
+        if ir_active:
+            midi.send(mido.Message("control_change", channel=0, control=12, value=0))
+    finally:
+        engine.close()
+        arduino.close()
+        midi.close()
     print("PocketRave disconnected.")
