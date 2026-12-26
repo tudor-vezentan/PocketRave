@@ -1,6 +1,14 @@
 # PocketRave
 
-A compact DIY DJ controller built around Arduino Uno, Python and Mixxx. The project explores physical mixing controls, gesture-controlled effects and clap-based tempo detection.
+A compact DIY two-deck DJ controller for Mixxx. The original prototype uses Arduino Uno; the planned V1 controller uses ESP32, physical mixing controls and gesture effects.
+
+## V1 team design — start here
+
+- [Agreed functional scope, control map, parts and next steps](docs/pocketrave-v1-spec.md)
+- [Dimensioned top-view panel draft](docs/panel-v1-draft.svg)
+- [Owner-provided component measurements](hardware/mechanical-measurements.md)
+
+V1 defers the microphone/Beat Engine. The historical Uno prototype described below is preserved; ESP32 integration and mechanical fit tests are pending.
 
 ## Current prototype
 
